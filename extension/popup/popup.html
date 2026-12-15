@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sloplicker</title>
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="row spread">
+    <div class="row brand">
+      <img src="../icons/icon32.png" width="24" height="24" alt="">
+      <div><h1>Sloplicker</h1><p class="tagline">by @inversecos</p></div>
+    </div>
+    <label class="switch" title="Enable or disable Sloplicker">
+      <input type="checkbox" id="enabled" aria-label="Extension enabled">
+      <span></span>
+    </label>
+  </header>
+
+  <p class="row small muted status" id="status"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking…</span></p>
+
+  <main id="main">
+    <section>
+      <h2>Display mode</h2>
+      <div class="seg" id="mode" role="group" aria-label="Display mode"></div>
+      <p class="small muted" id="modeHint"></p>
+      <div class="row threshold" id="thresholdRow" hidden>
+        <label for="hideThreshold" class="small">Hide posts scoring at least</label>
+        <input type="number" id="hideThreshold" min="26" max="100" step="1">
+      </div>
+    </section>
+
+    <section>
+      <div class="row spread">
+        <h2><label for="sensitivity">Detection sensitivity</label></h2>
+        <span class="small muted" id="sensLabel"></span>
+      </div>
+      <input type="range" id="sensitivity" min="0" max="100" step="5">
+      <div class="row spread small muted"><span>Lenient</span><span>Strict</span></div>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="num" id="scanned">–</div>
+        <div class="small muted">posts scanned</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="pct">–</div>
+        <div class="small muted">flagged</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="today">–</div>
+        <div class="small muted">scanned today</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="btn primary" id="openDash" href="../dashboard/dashboard.html#analytics" target="_blank">Open analytics dashboard</a>
+    <div class="row links">
+      <a href="../dashboard/dashboard.html#settings" target="_blank">Settings &amp; customisation</a>
+      <a href="../dashboard/dashboard.html#diagnostics" target="_blank">Diagnostics</a>
+    </div>
+  </footer>
+
+  <script src="../engine/core.js"></script>
+  <script src="../shared/defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+/* Sloplicker — content/content.css
+ * Everything is namespaced "sf-". Colours follow X's own light / dim / dark themes
+ * (the content script sets data-sf-theme and --sf-page-bg from the page).
+ */
+:root {
+  --sf-fg: #0f1419;
+  --sf-muted: #536471;
+  --sf-border: #cfd9de;
+  --sf-line: #eff3f4;
+  --sf-surface: #ffffff;
+  --sf-hover: rgba(196, 84, 134, 0.10);
+  --sf-accent: #c45486;
+  --sf-shadow: rgba(0, 0, 0, 0.14) 0 8px 28px, rgba(0, 0, 0, 0.08) 0 0 0 1px;
+  --sf-tint: #fbf1f5;
+  --sf-some: #c97aa0;
+  --sf-strong: #b84e7d;
+  --sf-very: #8a2f58;
+  --sf-font: "TwitterChirp", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+:root[data-sf-theme="dark"] {
+  --sf-fg: #e7e9ea;
+  --sf-muted: #8b98a5;
+  --sf-border: #38444d;
+  --sf-line: #2f3336;
+  --sf-surface: var(--sf-page-bg, #000);
+  --sf-hover: rgba(227, 154, 185, 0.14);
+  --sf-shadow: rgba(0, 0, 0, 0.6) 0 8px 28px, rgba(255, 255, 255, 0.10) 0 0 0 1px;
+  --sf-tint: #231a1e;
+  --sf-some: #d9a5bd;
+  --sf-strong: #e39ab9;
+  --sf-very: #f0b7cf;
+}
+
+/* ── Heuristic mode: dim flagged posts, restore with the Reveal button ── */
+.sf-host { position: relative; }
+article.sf-dim {
+  opacity: var(--sf-opacity, 1);
+  filter: grayscale(var(--sf-gray, 0));
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+article.sf-dim:focus-within,
+article.sf-dim.sf-revealed { opacity: 1; filter: none; }
+
+/* ── Score badge ── */
+.sf-badge {
+  position: absolute;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--sf-font);
+  --sf-tone: var(--sf-some);
+}
+.sf-badge.sf-b2, .sf-placeholder.sf-b2, .sf-pop-score.sf-b2 { --sf-tone: var(--sf-strong); }
+.sf-badge.sf-b3, .sf-placeholder.sf-b3, .sf-pop-score.sf-b3 { --sf-tone: var(--sf-very); }
+.sf-placeholder, .sf-pop-score { --sf-tone: var(--sf-some); }
+
+.sf-badge[data-pos="gutter"] { top: 12px; left: 100%; margin-left: 5px; }
+.sf-badge[data-pos="inside"] { top: 62px; left: 36px; transform: translateX(-50%); }
+
+.sf-chip {
+  all: unset;
+  box-sizing: border-box;
+  min-width: 28px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  border: 1px solid var(--sf-tone);
+  background: var(--sf-surface);
+  color: var(--sf-tone);
+  font: 700 11px/16px var(--sf-font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+.sf-chip:hover { background: var(--sf-hover); }
+.sf-chip:focus-visible, .sf-eye:focus-visible, .sf-btn:focus-visible, .sf-ph-btn:focus-visible {
+  outline: 2px solid var(--sf-accent);
+  outline-offset: 1px;
+}
+.sf-eye {
+  all: unset;
+  box-sizing: border-box;
+  width: 22px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  cursor: pointer;
+  opacity: 0.55;
+}
+.sf-eye svg { width: 14px; height: 14px; fill: var(--sf-muted); }
+.sf-eye:hover { opacity: 1; background: var(--sf-hover); }
+.sf-eye[aria-pressed="true"] { opacity: 1; }
+.sf-eye[aria-pressed="true"] svg { fill: var(--sf-accent); }
+
+/* ── Hide mode ── */
+article.sf-collapsed { display: none !important; }
+/* "Hide without a placeholder": X's virtual list ignores a zero-height or display:none
+   item and leaves a blank gap, so the post is squeezed to an invisible 1px instead. */
+.sf-gone {
+  height: 1px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.sf-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--sf-line);
+  font: 400 13px/16px var(--sf-font);
+  color: var(--sf-muted);
+  cursor: default;
+}
+.sf-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sf-tone); flex: none; }
+.sf-ph-text { color: var(--sf-fg); white-space: nowrap; }
+.sf-ph-why { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-ph-btn {
+  all: unset;
+  margin-left: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sf-border);
+  color: var(--sf-fg);
+  font: 700 12px/16px var(--sf-font);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sf-ph-btn:hover { background: var(--sf-hover); }
+
+/* ── Explanation popover ── */
+.sf-pop {
+  position: absolute;
+  z-index: 10000;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--sf-surface);
+  color: var(--sf-fg);
+  box-shadow: var(--sf-shadow);
+  font: 400 13px/18px var(--sf-font);
+  text-align: left;
+}
+.sf-pop-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.sf-pop-score {
+  min-width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--sf-tone);
+  color: var(--sf-tone);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 15px/1 var(--sf-font);
+  box-sizing: border-box;
+}
+.sf-pop-title strong { display: block; font-size: 15px; line-height: 20px; }
+.sf-pop-title small { color: var(--sf-muted); font-size: 12px; }
+.sf-pop-list, .sf-pop-mods { list-style: none; margin: 0; padding: 0; }
+.sf-pop-list li, .sf-pop-mods li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--sf-line);
+}
+.sf-pop-ind { min-width: 0; }
+.sf-pop-ind span { display: block; }
+.sf-pop-ind em {
+  display: block;
+  font-style: normal;
+  color: var(--sf-muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+.sf-pop-list b, .sf-pop-mods b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sf-pop-mods { margin-top: 4px; color: var(--sf-muted); font-size: 12px; }
+.sf-pop-mods b { font-weight: 400; }
+.sf-pop-more { color: var(--sf-muted); font-size: 12px; padding: 4px 0; }
+.sf-pop-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sf-btn {
+  all: unset;
+  box-sizing: border-box;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sf-border);
+  color: var(--sf-fg);
+  font: 700 13px/16px var(--sf-font);
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sf-btn:hover { background: var(--sf-hover); }
+.sf-btn.sf-primary { background: var(--sf-fg); color: var(--sf-surface); border-color: var(--sf-fg); }
+.sf-btn.sf-primary:hover { opacity: 0.9; background: var(--sf-fg); }
+
+/* ── Confirmation toast (only after a deliberate user action) ── */
+.sf-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%);
+  z-index: 10001;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: var(--sf-accent);
+  color: #fff;
+  font: 400 14px/18px var(--sf-font);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  article.sf-dim { transition: none; }
+}
+
+/* ── Sloplicker theme: soft rose, quiet surfaces ── */
+.sf-chip { background: var(--sf-tint); border-radius: 999px; font-weight: 600; }
+.sf-eye[aria-pressed="true"] svg, .sf-eye:hover svg { fill: var(--sf-accent); }
+.sf-placeholder { background: transparent; }
+.sf-ph-btn { border-color: var(--sf-border); color: var(--sf-fg); font-weight: 600; }
+.sf-pop { border-radius: 14px; }
+.sf-btn { font-weight: 600; }
+.sf-btn.sf-primary, .sf-btn.sf-primary:hover { background: var(--sf-accent); border-color: var(--sf-accent); color: #fff; }
+.sf-toast { border-radius: 10px; background: #2a1b22; color: #f3eaee; box-shadow: rgba(0, 0, 0, 0.3) 0 6px 20px; }
+
+/* ── "AI Content" cover over flagged posts ── */
+.sf-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #0b0b0b;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url("chrome-extension://__MSG_@@extension_id__/images/cover.webp");
+  background-size: cover;
+  background-position: center 20%;
+  background-repeat: no-repeat;
+}
+.sf-overlay-btn {
+  all: unset;
+  box-sizing: border-box;
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 28px 9px;
+  border-radius: 18px;
+  border: 2px solid #ffffff;
+  background: #e0457f;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.sf-overlay-label {
+  color: #ffffff;
+  font: 800 26px/32px var(--sf-font);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sf-overlay-hint {
+  color: #ffffff;
+  opacity: 1;
+  font: 600 14px/18px var(--sf-font);
+  letter-spacing: 0.02em;
+}
+.sf-overlay-btn:hover { background: #c93a6e; }
+.sf-overlay-btn:hover .sf-overlay-hint { opacity: 1; }
+.sf-overlay-btn:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }

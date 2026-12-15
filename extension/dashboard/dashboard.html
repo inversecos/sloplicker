@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sloplicker</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <div class="row brand">
+        <img src="../icons/icon48.png" width="28" height="28" alt="">
+        <div><h1>Sloplicker</h1><p class="tagline">by @inversecos</p></div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <a href="#analytics" role="tab" data-tab="analytics">Analytics</a>
+        <a href="#settings" role="tab" data-tab="settings">Settings</a>
+        <a href="#diagnostics" role="tab" data-tab="diagnostics">Diagnostics</a>
+      </nav>
+    </header>
+
+    <!-- ───────────── Analytics ───────────── -->
+    <main id="tab-analytics" hidden>
+      <div class="row spread filters">
+        <div class="seg" id="gran" role="group" aria-label="Time grouping">
+          <button type="button" data-gran="day">Daily</button>
+          <button type="button" data-gran="week">Weekly</button>
+          <button type="button" data-gran="month">Monthly</button>
+        </div>
+        <div class="row">
+          <span class="small muted" id="rangeNote"></span>
+          <button class="btn sm" id="exportCsv" type="button">Export CSV</button>
+          <button class="btn sm" id="exportJson" type="button">Export JSON</button>
+        </div>
+      </div>
+
+      <section class="tiles" aria-label="Summary for the selected period">
+        <div class="tile"><div class="tile-label">Unique posts scanned</div><div class="tile-num" id="tScanned">0</div><div class="small muted" id="tScannedAll"></div></div>
+        <div class="tile"><div class="tile-label">Flagged</div><div class="tile-num" id="tFlagged">0</div><div class="small muted" id="tFlaggedPct"></div></div>
+        <div class="tile"><div class="tile-label">Hidden</div><div class="tile-num" id="tHidden">0</div><div class="small muted">collapsed in Hide mode</div></div>
+        <div class="tile"><div class="tile-label">False positives reported</div><div class="tile-num" id="tFp">0</div><div class="small muted" id="tSlop"></div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Flagged vs. not flagged</h2><p class="small muted">Unique posts per period. A post is flagged when it scores 26 or more.</p></div>
+        <div id="chartStack"></div>
+      </section>
+
+      <div class="grid2">
+        <section class="card">
+          <div class="card-head"><h2>Share of posts flagged</h2><p class="small muted">Suspected slop prevalence over time.</p></div>
+          <div id="chartLine"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Score distribution</h2><p class="small muted">Posts by AI-slop score, in the selected period.</p></div>
+          <div id="chartHist"></div>
+        </section>
+      </div>
+
+      <div class="grid2">
+        <section class="card">
+          <div class="card-head"><h2>Timeline composition</h2><p class="small muted">Posts by suspicion band.</p></div>
+          <div id="chartBands"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Daily, weekly and monthly</h2><p class="small muted">Rolling totals up to today.</p></div>
+          <table class="table" id="periodTable">
+            <thead><tr><th>Period</th><th>Scanned</th><th>Flagged</th><th>% flagged</th><th>Hidden</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </div>
+
+      <div class="grid2">
+        <section class="card">
+          <div class="card-head"><h2>Most detected writing patterns</h2><p class="small muted">Hype, exclusivity and formulaic phrasing in flagged posts.</p></div>
+          <div id="topWriting"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Most detected engagement-farming phrases</h2><p class="small muted">Bait and call-to-action patterns in flagged posts.</p></div>
+          <div id="topFarming"></div>
+        </section>
+      </div>
+
+      <div class="grid2">
+        <section class="card">
+          <div class="card-head"><h2>Post types</h2><p class="small muted">What the scanned posts were.</p></div>
+          <table class="table" id="typeTable"><thead><tr><th>Type</th><th>Posts</th><th>Share</th></tr></thead><tbody></tbody></table>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Data table</h2><p class="small muted">The charted periods as numbers.</p></div>
+          <details>
+            <summary>Show table</summary>
+            <table class="table" id="seriesTable"><thead><tr><th>Period</th><th>Scanned</th><th>Flagged</th><th>% flagged</th><th>Hidden</th></tr></thead><tbody></tbody></table>
+          </details>
+        </section>
+      </div>
+      <p class="small muted foot">Scores are heuristic suspicion, not a validated probability that a post was written by AI. All analytics stay in this browser; exports contain daily counts only.</p>
+    </main>
+
+    <!-- ───────────── Settings ───────────── -->
+    <main id="tab-settings" hidden>
+      <section class="card">
+        <h2>Filtering</h2>
+        <div class="setting">
+          <div class="grow"><strong>Enable Sloplicker</strong><p class="small muted">When off, nothing on X is scanned or changed.</p></div>
+          <label class="switch"><input type="checkbox" id="sEnabled" aria-label="Enable Sloplicker"><span></span></label>
+        </div>
+        <div class="setting col">
+          <strong>Display mode</strong>
+          <div class="seg" id="sMode" role="group" aria-label="Display mode"></div>
+          <p class="small muted" id="sModeHint"></p>
+        </div>
+        <div class="setting col">
+          <div class="row spread"><label for="sSens"><strong>Detection sensitivity</strong></label><span class="muted" id="sSensVal"></span></div>
+          <input type="range" id="sSens" min="0" max="100" step="5">
+          <p class="small muted">Scales how strongly detected patterns count. Lower it if ordinary posts get flagged; raise it to catch subtler slop.</p>
+        </div>
+        <div class="setting col">
+          <div class="row spread"><label for="sThresh"><strong>Hide threshold</strong></label><span class="muted" id="sThreshVal"></span></div>
+          <input type="range" id="sThresh" min="26" max="100" step="1">
+          <p class="small muted">In Hide mode, posts scoring at least this are collapsed.</p>
+        </div>
+        <div class="setting">
+          <div class="grow"><strong>Hide without a placeholder</strong><p class="small muted">In Hide mode, remove matching posts entirely instead of showing a one-line placeholder.</p></div>
+          <label class="switch"><input type="checkbox" id="sGone" aria-label="Hide without a placeholder"><span></span></label>
+        </div>
+        <div class="setting">
+          <div class="grow"><strong>Score badge position</strong><p class="small muted">Beside the post uses the gap to the right of the timeline when there is room.</p></div>
+          <select id="sBadge" aria-label="Score badge position">
+            <option value="auto">Beside the post</option>
+            <option value="inside">Inside the post, under the avatar</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Your phrases</h2>
+        <p class="small muted">Add wording you consider slop. Plain text matches regardless of case, spacing and apostrophes. Wrap in slashes for a regular expression, e.g. <code>/web3 (alpha|gems)/</code>.</p>
+        <form class="row addrow" id="phraseForm">
+          <input type="text" id="phraseInput" class="grow" placeholder="e.g. the playbook nobody shares" aria-label="New phrase" maxlength="200">
+          <select id="phraseWeight" aria-label="How strongly this phrase counts">
+            <option value="10">Mild</option><option value="20" selected>Medium</option><option value="35">Strong</option><option value="60">Always flag</option>
+          </select>
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+        <p class="small error" id="phraseError" hidden></p>
+        <ul class="list" id="phraseList"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Trusted accounts</h2>
+        <p class="small muted">Posts from these accounts are never scored, faded or hidden.</p>
+        <form class="row addrow" id="wlForm">
+          <input type="text" id="wlInput" class="grow" placeholder="@handle" aria-label="Account handle" maxlength="60">
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+        <div class="chips" id="wlList"></div>
+      </section>
+
+      <section class="card">
+        <h2>Learning from your feedback</h2>
+        <p class="small muted">Click a score badge and choose <em>Not slop</em> or <em>It is slop</em>, or right-click any post and use the Sloplicker menu. Each verdict adjusts a small model stored only in this browser.</p>
+        <p id="learnSummary"></p>
+        <ul class="list" id="learnList"></ul>
+        <button class="btn" id="resetModel" type="button">Forget learned feedback</button>
+      </section>
+
+      <section class="card">
+        <h2>On-device AI second opinion <span class="pill">Experimental</span></h2>
+        <div class="setting">
+          <div class="grow"><strong>Use the browser's built-in language model</strong>
+            <p class="small muted">Optional. Borderline posts get a second estimate from Chrome's on-device model, blended 60/40 with the heuristic score. Nothing leaves your computer. Browsers without the model keep using heuristics only.</p>
+            <p class="small" id="aiStatus"></p>
+          </div>
+          <label class="switch"><input type="checkbox" id="sAi" aria-label="Use on-device AI"><span></span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Reset</h2>
+        <div class="row wrap">
+          <button class="btn" id="resetPrefs" type="button">Reset preferences</button>
+          <button class="btn" id="resetAnalytics" type="button">Clear analytics</button>
+          <button class="btn danger" id="resetAll" type="button">Reset everything</button>
+        </div>
+        <p class="small muted">Reset preferences restores default settings and removes your phrases and trusted accounts. Reset everything also clears analytics and learned feedback.</p>
+      </section>
+    </main>
+
+    <!-- ───────────── Diagnostics ───────────── -->
+    <main id="tab-diagnostics" hidden>
+      <section class="card">
+        <div class="row spread">
+          <h2>Status</h2>
+          <div class="row">
+            <button class="btn" id="dRescan" type="button">Rescan open X tabs</button>
+            <button class="btn primary" id="dReconnect" type="button">Reconnect</button>
+          </div>
+        </div>
+        <p class="small muted" id="dAction"></p>
+        <table class="table kv" id="dGlobal"><tbody></tbody></table>
+        <button class="btn" id="dGrant" type="button" hidden>Grant access to x.com</button>
+      </section>
+      <div id="dTabs"></div>
+    </main>
+  </div>
+
+  <script src="../engine/core.js"></script>
+  <script src="../engine/patterns.js"></script>
+  <script src="../engine/structure.js"></script>
+  <script src="../engine/personal.js"></script>
+  <script src="../engine/scorer.js"></script>
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/analytics.js"></script>
+  <script src="charts.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

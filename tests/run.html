@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>engine</title>
+  <style>body { font: 14px/20px system-ui, sans-serif; margin: 24px; } pre { white-space: pre-wrap; word-break: break-all; color: #666; font-size: 11px; }</style>
+</head>
+<body>
+  <h1>Sloplicker — engine and analytics tests</h1>
+  <div id="sf-test-view">Running…</div>
+  <pre id="sf-test-output"></pre>
+  <script src="../extension/engine/core.js"></script>
+  <script src="../extension/engine/patterns.js"></script>
+  <script src="../extension/engine/structure.js"></script>
+  <script src="../extension/engine/personal.js"></script>
+  <script src="../extension/engine/scorer.js"></script>
+  <script src="../extension/shared/defaults.js"></script>
+  <script src="../extension/shared/analytics.js"></script>
+  <script src="dataset.js"></script>
+  <script src="lib/harness.js"></script>
+  <script src="engine.test.js"></script>
+  <script>runTests();</script>
+</body>
+</html>

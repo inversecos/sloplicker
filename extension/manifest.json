@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Sloplicker for X",
+  "short_name": "Sloplicker",
+  "version": "1.0.0",
+  "description": "Scores posts on your X timeline for AI-style formulaic writing and engagement farming, then fades or hides them. Runs locally.",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "web_accessible_resources": [{ "resources": ["images/cover.webp"], "matches": ["https://x.com/*", "https://twitter.com/*"] }],
+  "action": {
+    "default_title": "Sloplicker",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "options_ui": { "page": "dashboard/dashboard.html", "open_in_tab": true },
+  "background": { "service_worker": "background/service-worker.js" },
+  "permissions": ["storage", "scripting", "contextMenus", "offscreen"],
+  "host_permissions": ["https://x.com/*", "https://twitter.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": [
+        "engine/core.js", "engine/patterns.js", "engine/structure.js", "engine/personal.js", "engine/scorer.js",
+        "shared/defaults.js", "content/content.js"
+      ],
+      "css": ["content/content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

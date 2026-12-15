@@ -1,0 +1,12 @@
+# build output (rebuild with scripts/package.ps1)
+dist/
+
+# working files, not part of the extension
+docs/collage/
+docs/options/
+
+# os / editor junk
+Thumbs.db
+.DS_Store
+.vscode/
+.claude/
