@@ -19,7 +19,7 @@ ok so my feed turned into this:
 >
 > "Bookmark this, then read the article below ↓"
 
-the kind of posts i hate:
+the kind of posts i hate (no offence if u r here.. or maybe offence intended cuz wtf):
 
 ![a collage of ai slop posts from my timeline](docs/slop-collage.png)
 
