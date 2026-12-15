@@ -182,7 +182,9 @@
     const key = info.id + '|' + info.text.length;
     let res = cache.get(key);
     if (!res) {
-      if (info.author && settings.whitelist.indexOf(info.author) >= 0) {
+      if (info.author && SF.ALWAYS_TRUSTED.indexOf(info.author) >= 0) {
+        res = { score: 0, band: 0, raw: 0, hits: [], modifiers: [{ label: 'Account is always trusted', effect: 'not scored' }], features: [], whitelisted: true };
+      } else if (info.author && settings.whitelist.indexOf(info.author) >= 0) {
         res = { score: 0, band: 0, raw: 0, hits: [], modifiers: [{ label: 'Account is on your whitelist', effect: 'not scored' }], features: [], whitelisted: true };
       } else {
         res = classifier.classify({ text: info.text, author: info.author, isReply: info.type === 'reply' });

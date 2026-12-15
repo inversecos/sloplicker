@@ -25,6 +25,9 @@
     whitelist: []             // lower-case handles without '@'
   });
 
+  // Accounts that are never scored, whatever the settings say (lower-case, no '@').
+  SF.ALWAYS_TRUSTED = Object.freeze(['inversecos', 'xintraorg']);
+
   SF.MODES = [
     { key: 'monitor', label: 'Monitor', hint: 'Change nothing. Just collect analytics.' },
     { key: 'heuristic', label: 'Heuristic', hint: '' },

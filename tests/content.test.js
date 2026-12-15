@@ -397,6 +397,18 @@
     assertEqual((await stats()).all.slop, 1);
   });
 
+  test('built-in trusted accounts are never scored, with an empty whitelist', async () => {
+    await setSettings({ whitelist: [] });
+    const mine = makeTweet({ text: SLOP2, handle: 'inversecos' });
+    const org = makeTweet({ text: SLOP2, handle: 'XintraOrg' });
+    const other = makeTweet({ text: SLOP2, handle: 'inversecos_fan' });
+    await settle();
+    assert(untouched(mine), '@inversecos is left alone');
+    assert(untouched(org), '@xintraorg is left alone, ignoring case');
+    assert(badge(other), 'a similar handle is still scored');
+    mine.cell.remove(); org.cell.remove(); other.cell.remove();
+  });
+
   test('whitelisted accounts are never scored', async () => {
     await setSettings({ whitelist: ['growthguru'] });
     await settle();
